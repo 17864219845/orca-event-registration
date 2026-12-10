@@ -1,0 +1,75 @@
+name: backend
+
+on:
+  push:
+    paths:
+      - "backend/**"
+      - ".github/workflows/backend.yml"
+  pull_request:
+    paths:
+      - "backend/**"
+      - ".github/workflows/backend.yml"
+
+permissions:
+  contents: read
+
+concurrency:
+  group: backend-${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
+env:
+  APP_ENV: test
+  SECRET_KEY: ci-only-secret-key-at-least-32-bytes-long
+  DATABASE_URL: postgresql+asyncpg://app:ci@127.0.0.1:5432/event_registration
+  MIGRATION_DATABASE_URL: postgresql+asyncpg://event_owner:ci@127.0.0.1:5432/event_registration
+  ACCESS_TOKEN_EXPIRE_MINUTES: "30"
+  REFRESH_TOKEN_EXPIRE_DAYS: "7"
+  LOG_LEVEL: INFO
+  CORS_ORIGINS: ""
+  TZ: Asia/Shanghai
+  ADMIN_INITIAL_PASSWORD: ci-only-not-used
+  ARGON2_TIME_COST: "1"
+  ARGON2_MEMORY_COST: "8192"
+  ARGON2_PARALLELISM: "1"
+
+jobs:
+  quality:
+    name: lint-type-test
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    defaults:
+      run:
+        working-directory: backend
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Set up uv and Python 3.12
+        uses: astral-sh/setup-uv@v6
+        with:
+          version: "0.13.8"
+          python-version: "3.12"
+          enable-cache: true
+          cache-dependency-glob: backend/uv.lock
+
+      - name: Install locked dependencies
+        run: uv sync --frozen
+
+      - name: Ruff
+        run: uv run ruff check app tests
+
+      - name: Mypy
+        run: uv run mypy app
+
+      - name: Pytest (unit only, no database)
+        run: uv run pytest -q
+
+  image:
+    name: docker-build
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    needs: quality
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Build backend image
+        run: docker build --file backend/Dockerfile --tag event-registration-api:ci backend
