@@ -1,0 +1,7 @@
+node_modules/
+.env
+.state/
+test-results/
+playwright-report/
+blob-report/
+k6-*-summary.json

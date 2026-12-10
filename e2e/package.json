@@ -1,0 +1,20 @@
+{
+  "name": "event-registration-e2e",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "description": "Playwright E2E 与 k6 性能验收资产（独立于 frontend/）",
+  "scripts": {
+    "test": "playwright test",
+    "test:list": "playwright test --list",
+    "test:headed": "playwright test --headed",
+    "report": "playwright show-report",
+    "perf:race": "k6 run perf/register-race-30vu.js",
+    "perf:roster": "k6 run perf/roster-500-pagination.js"
+  },
+  "devDependencies": {
+    "@playwright/test": "1.65.1",
+    "@types/node": "22.20.7",
+    "typescript": "5.6.3"
+  }
+}

@@ -77,3 +77,12 @@ env/
 *.tar.gz
 *.7z
 *.rar
+
+# ---- 测试与验收生成产物（含运行态 JWT、截图、导出数据） ----
+test-results/
+playwright-report/
+blob-report/
+e2e/k6-results/
+e2e/qa-evidence/
+e2e/screenshots/
+docs-review/perf-evidence/

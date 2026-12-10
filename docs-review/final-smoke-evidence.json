@@ -1,0 +1,70 @@
+{
+  "env": "WSL2 docker compose (event-registration), https://localhost self-signed",
+  "event_id": "f07a2058-31a7-483c-b943-78e8277464f2",
+  "event_title": "FINAL-SMOKE-220199",
+  "registration_id": "2372038d-ae19-4457-99e1-6b290f2ef86e",
+  "stats": {
+    "capacity": 5,
+    "active_count": 1,
+    "registered_count": 0,
+    "checked_in_count": 1,
+    "cancelled_count": 0,
+    "remaining": 4,
+    "attendance_rate": 1.0
+  },
+  "checks": [
+    {
+      "item": "1 登录",
+      "pass": true,
+      "evidence": "admin/participant login 200; token issued"
+    },
+    {
+      "item": "2 创建活动并发布",
+      "pass": true,
+      "evidence": "event f07a2058-31a7-483c-b943-78e8277464f2 status=published"
+    },
+    {
+      "item": "3 报名",
+      "pass": true,
+      "evidence": "registration 2372038d-ae19-4457-99e1-6b290f2ef86e status=checked_in user=e2e_participant"
+    },
+    {
+      "item": "4 签到",
+      "pass": true,
+      "evidence": "checked_in_at=2026-12-02T22:03:33+08:00 checked_in_by=系统管理员"
+    },
+    {
+      "item": "5 导出 CSV",
+      "pass": true,
+      "evidence": {
+        "http": 200,
+        "content_type": "text/csv; charset=utf-8",
+        "bom": "efbbbf",
+        "header": "序号,用户名,显示名,报名状态,报名时间,签到时间,签到人",
+        "data_rows": 1
+      }
+    },
+    {
+      "item": "6 审计列表",
+      "pass": true,
+      "evidence": {
+        "by_event": [
+          "event.create",
+          "event.publish",
+          "registration.export"
+        ],
+        "by_registration": [
+          "registration.check_in",
+          "registration.create"
+        ],
+        "totals": [
+          4,
+          2
+        ]
+      }
+    }
+  ],
+  "passed": 6,
+  "total": 6,
+  "note": "CSV header/summary encoding verified by byte-level BOM + 7 columns; console GBK output is not product data."
+}
